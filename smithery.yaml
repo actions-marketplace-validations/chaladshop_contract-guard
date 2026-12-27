@@ -1,0 +1,12 @@
+build:
+  dockerfile: Dockerfile
+startCommand:
+  type: stdio
+  configSchema:
+    type: object
+    properties: {}
+  commandFunction: |-
+    () => ({
+      command: 'contract-guard',
+      args: ['mcp']
+    })

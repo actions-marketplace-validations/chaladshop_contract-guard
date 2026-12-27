@@ -2,6 +2,12 @@
 
 All notable changes to `contract-guard` are documented in this file.
 
+## [1.0.1] - 2026-12-27
+### Added
+- Official GitHub Marketplace composite Action (`action.yml`) with `branding` metadata, `path`, `base-ref`, and `strict` inputs running `contract-guard diff` fail-closed in CI.
+- `contract-guard diff [path] --base <ref|file> [--strict]` CLI subcommand.
+- `smithery.yaml` manifest for Smithery MCP directory deployment.
+
 ## [1.0.0] - 2026-12-24
 ### Added
 - Runtime `@contract(requires=..., ensures=...)` fail-closed decorator (`ContractViolation`) with process-wide contract registry.

@@ -6,7 +6,7 @@ from .decorators import ContractViolation, contract, registered_contracts
 from .diff_gate import check_git_diff, check_unified_diff
 from .report import explain_rule, format_sarif, format_text, scaffold_contract
 
-VERSION = "1.0.0"
+VERSION = "1.0.1"
 
 __all__ = [
     "VERSION",

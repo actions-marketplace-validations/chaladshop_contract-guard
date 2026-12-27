@@ -62,6 +62,13 @@ def main(argv: list[str] | None = None) -> int:
     p_check.add_argument("--json", action="store_true", dest="as_json", help="Emit JSON report")
     p_check.add_argument("--sarif", action="store_true", help="Emit SARIF 2.1.0 JSON report")
 
+    p_diff = sub.add_parser("diff", help="Run fail-closed static AST + git/unified diff anti-cheat gate")
+    p_diff.add_argument("path", nargs="?", default=".", help="File or directory to audit")
+    p_diff.add_argument("--base", default="HEAD~1", help="Git base ref (e.g. HEAD~1, origin/main) or path to .diff file")
+    p_diff.add_argument("--strict", action="store_true", help="Fail on MEDIUM findings as well")
+    p_diff.add_argument("--json", action="store_true", dest="as_json", help="Emit JSON report")
+    p_diff.add_argument("--sarif", action="store_true", help="Emit SARIF 2.1.0 JSON report")
+
     p_scan = sub.add_parser("scan", help="Inventory @contract coverage across Python files")
     p_scan.add_argument("root", nargs="?", default=".", help="Repository root directory")
     p_scan.add_argument("--include", action="append", default=None, help="Glob filter (repeatable)")
@@ -95,16 +102,17 @@ def main(argv: list[str] | None = None) -> int:
         print(json.dumps(res, indent=2))
         return 0
 
-    if args.cmd == "check":
+    if args.cmd in {"check", "diff"}:
         target = Path(args.path)
+        diff_ref = args.base if args.cmd == "diff" else args.diff
         report = check_path(target, strict=args.strict)
-        if args.diff:
-            diff_cand = Path(args.diff)
+        if diff_ref:
+            diff_cand = Path(diff_ref)
             if diff_cand.is_file():
                 diff_rep = check_unified_diff(diff_cand.read_text(encoding="utf-8", errors="ignore"))
             else:
                 repo_dir = target if target.is_dir() else target.parent
-                diff_rep = check_git_diff(repo_dir, base=args.diff)
+                diff_rep = check_git_diff(repo_dir, base=diff_ref)
             report["violations"] = list(report["violations"]) + list(diff_rep["violations"])
             report["diff"] = {
                 "verdict": diff_rep.get("verdict"),

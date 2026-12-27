@@ -13,6 +13,7 @@ jobs:
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
+          fetch-depth: 0
           persist-credentials: false
       - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
         with:
@@ -30,6 +31,13 @@ jobs:
           python -m contract_guard.cli check tests --strict
           python -m contract_guard.cli check examples/good --strict
           python -m contract_guard.cli scan examples/good --json
+      - name: Exercise local GitHub Marketplace composite action (action.yml)
+        uses: ./
+        with:
+          path: examples/good
+          base-ref: HEAD~1
+          strict: "true"
+          python-version: ${{ matrix.python-version }}
       - name: Verify stdio MCP JSON-RPC handshake
         env:
           PYTHONPATH: src

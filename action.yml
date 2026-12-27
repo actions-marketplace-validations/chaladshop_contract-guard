@@ -1,0 +1,56 @@
+name: 'Contract Guard Anti-Cheat CI Gate'
+author: 'Chaladshop AI Tools'
+description: 'Fail-closed CI gate blocking AI-weakened assertions, deleted tests, and broken code contracts.'
+branding:
+  icon: 'shield'
+  color: 'blue'
+inputs:
+  path:
+    description: 'File or directory to audit (default: repository root).'
+    required: false
+    default: '.'
+  base-ref:
+    description: 'Git base ref (e.g. HEAD~1, origin/main) or unified .diff path. Set to empty string to run static AST audit only.'
+    required: false
+    default: 'HEAD~1'
+  strict:
+    description: 'Fail closed on MEDIUM severity findings as well (true/false).'
+    required: false
+    default: 'true'
+  python-version:
+    description: 'Python 3.11+ version used to execute contract-guard.'
+    required: false
+    default: '3.12'
+outputs:
+  verdict:
+    description: 'Gate verdict (PASS when exit code is 0).'
+    value: ${{ steps.contract-guard.outputs.verdict }}
+runs:
+  using: 'composite'
+  steps:
+    - name: Set up Python
+      uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+      with:
+        python-version: ${{ inputs.python-version }}
+
+    - name: Run contract-guard anti-cheat gate
+      id: contract-guard
+      shell: bash
+      env:
+        CG_PATH: ${{ inputs.path }}
+        CG_BASE_REF: ${{ inputs.base-ref }}
+        CG_STRICT: ${{ inputs.strict }}
+        CG_ACTION_PATH: ${{ github.action_path }}
+      run: |
+        set -euo pipefail
+        export PYTHONPATH="${CG_ACTION_PATH}/src${PYTHONPATH:+:$PYTHONPATH}"
+        if [[ -n "${CG_BASE_REF}" && "${CG_BASE_REF}" != "none" ]]; then
+          args=(-m contract_guard.cli diff "${CG_PATH}" --base "${CG_BASE_REF}")
+        else
+          args=(-m contract_guard.cli check "${CG_PATH}")
+        fi
+        if [[ "${CG_STRICT}" == "true" ]]; then
+          args+=(--strict)
+        fi
+        python3 "${args[@]}"
+        echo "verdict=PASS" >> "${GITHUB_OUTPUT}"

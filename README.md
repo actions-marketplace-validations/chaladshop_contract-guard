@@ -39,6 +39,19 @@ What happens:
 
 ---
 
+## GitHub Action (3-Line CI Setup)
+
+Block weakened assertions, deleted tests, and broken contracts on every PR (`$0`, zero dependencies):
+
+```yaml
+- uses: chaladshop/contract-guard@v1
+  with:
+    base-ref: HEAD~1 # or origin/${{ github.base_ref }} on pull_request (set fetch-depth: 0 on checkout)
+    strict: "true"
+```
+
+---
+
 ## Install & Quick Start
 
 ```bash
@@ -47,7 +60,7 @@ npx skills add chaladshop/contract-guard --skill contract-guard
 
 # Or run directly from source (zero dependencies, Python >=3.11)
 PYTHONPATH=src python3 -m contract_guard.cli check . --strict
-PYTHONPATH=src python3 -m contract_guard.cli check . --diff HEAD~1
+PYTHONPATH=src python3 -m contract_guard.cli diff . --base HEAD~1 --strict
 PYTHONPATH=src python3 -m contract_guard.cli scan src --json
 PYTHONPATH=src python3 -m contract_guard.cli explain CG001
 PYTHONPATH=src python3 -m contract_guard.cli scaffold examples/good/app.py calculate_total

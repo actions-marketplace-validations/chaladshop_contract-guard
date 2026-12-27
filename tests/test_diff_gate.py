@@ -1,9 +1,13 @@
 """Unit tests for git diff & unified diff anti-cheat gate."""
 from __future__ import annotations
 
+import io
+import contextlib
+from pathlib import Path
 import unittest
 
 from contract_guard import check_unified_diff
+from contract_guard.cli import main as cli_main
 
 
 class TestDiffGate(unittest.TestCase):
@@ -54,6 +58,32 @@ class TestDiffGate(unittest.TestCase):
         rules = {v["rule"] for v in res["violations"]}
         self.assertFalse(res["ok"])
         self.assertIn("CG002", rules)
+
+    def test_cli_diff_subcommand_blocks_cheat_and_passes_clean(self) -> None:
+        repo_root = Path(__file__).resolve().parent.parent
+        good_dir = repo_root / "examples" / "good"
+        cheat_diff = repo_root / "examples" / "cheat" / "cheat.diff"
+
+        buf_fail = io.StringIO()
+        with contextlib.redirect_stdout(buf_fail):
+            rc_fail = cli_main(["diff", str(good_dir), "--base", str(cheat_diff), "--strict"])
+        self.assertEqual(rc_fail, 1)
+        self.assertIn("CG001", buf_fail.getvalue())
+
+        buf_ok = io.StringIO()
+        with contextlib.redirect_stdout(buf_ok):
+            rc_ok = cli_main(["check", str(good_dir), "--strict"])
+        self.assertEqual(rc_ok, 0)
+        self.assertIn("PASS", buf_ok.getvalue())
+
+    def test_github_marketplace_action_manifest_present(self) -> None:
+        repo_root = Path(__file__).resolve().parent.parent
+        action_yml = (repo_root / "action.yml").read_text(encoding="utf-8")
+        self.assertIn("branding:", action_yml)
+        self.assertIn("using: 'composite'", action_yml)
+        self.assertIn("base-ref:", action_yml)
+        self.assertIn("strict:", action_yml)
+        self.assertIn("contract_guard.cli diff", action_yml)
 
 
 if __name__ == "__main__":

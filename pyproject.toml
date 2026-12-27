@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "chaladshop-contract-guard"
-version = "1.0.0"
+version = "1.0.1"
 description = "Stop AI agents breaking code contracts in CI. Rattle-inspired @contract(requires/ensures) runtime verifier, AST/diff anti-cheat gate & stdio MCP server."
 readme = "README.md"
 license = "MIT"
